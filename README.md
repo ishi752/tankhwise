@@ -5,6 +5,7 @@
 ## What it does
 
 - **In-hand:** monthly and yearly take-home pay, a full salary breakdown, and the CTC needed for a target in-hand amount
+- **Payslip:** an estimated salary slip as a PDF, with your company logo
 - **Compare offers:** two job offers side by side by take-home pay
 - **Tax:** old and new regimes with HRA, 80C, 80D, NPS and home loan, plus the break-even deduction
 - **PF:** balance projection to retirement with the pension (EPS) share
@@ -18,7 +19,7 @@ Open `index.html` in a browser. There is nothing to install or build.
 ## Test it
 
 ```
-node --test tests/engine.test.js
+node --test
 ```
 
 ## Structure
@@ -26,9 +27,10 @@ node --test tests/engine.test.js
 | File | Purpose |
 |---|---|
 | `js/engine.js` | All salary, tax and PF calculations. No page code. |
+| `js/payslip.js` | Salary slip drawing and PDF export |
 | `js/app.js` | Inputs, results and the chart |
 | `styles.css` | Design and themes |
-| `tests/engine.test.js` | Tests for the calculations |
+| `tests/` | Tests for the calculations and the PDF |
 
 To update for a new Budget, edit `RULES` and `STATES` at the top of `js/engine.js`.
 

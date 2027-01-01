@@ -128,7 +128,17 @@ tr.total > * { font-weight: 700; border-bottom: 0; }
 tr.total.final > * { font-size: 1.1rem; border-top: 2px solid var(--ink); }
 td.best { font-weight: 700; }
 tr.off > * { color: var(--muted); }
-.actions { display: flex; gap: 8px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+dialog { width: min(880px, 100% - 28px); max-height: calc(100dvh - 28px); border: 0; border-radius: var(--r); padding: 24px; background: var(--surface); color: var(--ink); overflow: auto; }
+dialog::backdrop { background: rgb(20 12 45 / .6); }
+#slip-close svg { stroke-linecap: round; }
+.slip-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 28px; margin-top: 14px; align-items: start; }
+.slip-fields { display: grid; gap: 18px; }
+.slip-fields input[type=file] { max-width: 100%; }
+.slip-fields ::file-selector-button { font: inherit; font-weight: 550; color: var(--ink); background: var(--sunk); border: 1.5px solid var(--line); border-radius: 9px; padding: 8px 12px; margin-right: 10px; cursor: pointer; }
+input.text { width: 100%; min-height: 46px; padding: 8px 12px; border: 1.5px solid var(--control); border-radius: 10px; background: var(--surface); }
+#slip-canvas { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; }
 
 .reverse-row { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: end; margin-top: 18px; }
 .reverse-out span, .reverse-out small { display: block; color: var(--muted); }
@@ -172,14 +182,15 @@ footer li { margin: 6px 0; }
   .note { padding: 22px 18px; }
   .guilloche { right: -250px; opacity: .6; }
   .lead { padding: 20px 0 22px; }
-  .offers, .reverse-row { grid-template-columns: minmax(0, 1fr); }
+  dialog { padding: 18px; }
+  .offers, .slip-grid, .reverse-row { grid-template-columns: minmax(0, 1fr); }
   nav a { font-size: .95rem; }
   th, td { padding-left: 10px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 @media print {
   body { background: #fff; }
-  .top nav, .icon-btn, form, .actions, .reverse, .mini, footer details, .lead p, .toast { display: none !important; }
+  .top nav, .icon-btn, form, .actions, .reverse, .mini, dialog, footer details, .lead p, .toast { display: none !important; }
   .split { display: block; }
   .results > * + * { margin-top: 16px; }
   .note, .bar i, .key i { print-color-adjust: exact; -webkit-print-color-adjust: exact; }

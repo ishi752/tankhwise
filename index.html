@@ -111,7 +111,7 @@
 
       <div class="panel payslip">
         <div class="row"><h2>Salary breakdown</h2>
-          <div class="actions"><button type="button" class="btn" id="copy">Copy summary</button><button type="button" class="btn" id="print">Print</button></div>
+          <div class="actions"><button type="button" class="btn" id="copy">Copy summary</button><button type="button" class="btn" id="print">Print</button><button type="button" class="btn primary" id="slip-open">Download payslip</button></div>
         </div>
         <div class="scroll"><table id="payslip"></table></div>
       </div>
@@ -235,8 +235,25 @@
   </details>
   <p>Estimates only, not tax advice. Your salary details stay in this browser.</p>
 </footer>
+<dialog id="slip" aria-labelledby="slip-title">
+  <form class="slip-form" id="slip-form">
+    <div class="row"><h2 id="slip-title">Download payslip</h2><button type="button" class="icon-btn" id="slip-close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="slip-grid">
+      <div class="slip-fields">
+        <div class="field"><label for="slip-logo">Company logo</label><input type="file" id="slip-logo" accept="image/png,image/jpeg,image/webp,image/svg+xml"><p class="hint" id="slip-logo-hint">PNG, JPG, WebP or SVG. It stays in this browser.</p><button type="button" class="text-btn" id="slip-logo-clear" hidden>Remove logo</button></div>
+        <div class="field"><label for="slip-company">Company name</label><input class="text" id="slip-company" maxlength="60" autocomplete="organization"></div>
+        <div class="field"><label for="slip-name">Your name</label><input class="text" id="slip-name" maxlength="60" autocomplete="name"></div>
+        <div class="field"><label for="slip-month">Month</label><input class="text" type="month" id="slip-month" required></div>
+        <button class="btn primary" type="submit">Download PDF</button>
+        <p class="hint">The slip is marked as an estimate. It is not an official payslip from an employer.</p>
+      </div>
+      <canvas id="slip-canvas" role="img" aria-label="Preview of the estimated salary slip"></canvas>
+    </div>
+  </form>
+</dialog>
 <div class="toast" id="toast" role="status"></div>
 <script src="js/engine.js"></script>
+<script src="js/payslip.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

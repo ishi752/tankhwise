@@ -343,6 +343,77 @@
     try { await navigator.clipboard.writeText(text); toast('Summary copied'); }
     catch (e) { toast('Could not copy. Use Print instead.'); }
   });
+
+  /* Payslip download. The logo lives only in this variable, never in storage. */
+  let logo = null;
+  const slip = $('#slip');
+  const monthText = () => {
+    const [y, m] = $('#slip-month').value.split('-').map(Number);
+    return y && m ? new Date(y, m - 1, 1).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }) : '';
+  };
+  function drawSlip() {
+    const r = current, s = r.structure, per = v => rupees(v / 12);
+    const list = rows => rows.filter(x => x[1] > 0.5).map(([n, v]) => [n, per(v)]);
+    TankhwisePayslip.render($('#slip-canvas'), {
+      logo, company: $('#slip-company').value.trim(), month: monthText(),
+      facts: [['Employee', $('#slip-name').value.trim() || 'Your name'], ['State', T.STATES[app.salary.state][0]],
+        ['Annual CTC', short(s.ctc)], ['Income tax', regimeName(r.regime)]],
+      earnings: list([['Basic pay', s.basic], ['HRA', s.hra], ['Special allowance', s.special]]),
+      deductions: list([['Provident fund', s.employeePf], ['Professional tax', r.professionalTax], ['Income tax', r.fixedTax]]),
+      gross: ['Gross salary', per(s.fixedGross)], deducted: ['Total deductions', per(s.fixedGross - r.fixedInHand)],
+      net: rupees(r.monthly),
+      employer: list([['Employer PF', s.employerPf], ['Gratuity', s.gratuity], ['Employer NPS', s.employerNps]]),
+      note: `${T.RULES.year} rules. Professional tax is averaged over the year.${s.variable ? ' Variable pay is not included.' : ''}`
+    });
+  }
+  function clearLogo() {
+    logo = null; $('#slip-logo').value = ''; $('#slip-logo-clear').hidden = true;
+  }
+  $('#slip-open').addEventListener('click', async () => {
+    if (!$('#slip-month').value) { const d = new Date(); $('#slip-month').value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; }
+    slip.showModal(); drawSlip();
+    try { await Promise.all([400, 600, 700].map(w => document.fonts.load(`${w} 20px "Anek Latin"`))); drawSlip(); } catch (e) { /* system font is fine */ }
+  });
+  $('#slip-close').addEventListener('click', () => slip.close());
+  $('#slip-logo-clear').addEventListener('click', () => { clearLogo(); drawSlip(); });
+  $('#slip-form').addEventListener('input', e => { if (e.target.type !== 'file') drawSlip(); });
+  $('#slip-logo').addEventListener('change', async e => {
+    const file = e.target.files[0], hint = $('#slip-logo-hint');
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    try {
+      if (file.size > 5 * 1024 * 1024) throw new Error('This logo is over 5 MB. Choose a smaller file.');
+      const img = new Image();
+      img.src = url;
+      await img.decode().catch(() => { throw new Error('This file could not be opened. Choose a PNG, JPG, WebP or SVG image.'); });
+      // Copy to a canvas so the original file can be released.
+      const w = img.naturalWidth || 300, h = img.naturalHeight || 150, k = Math.min(1, 1000 / Math.max(w, h));
+      const copy = document.createElement('canvas');
+      copy.width = Math.max(1, Math.round(w * k)); copy.height = Math.max(1, Math.round(h * k));
+      copy.getContext('2d').drawImage(img, 0, 0, copy.width, copy.height);
+      logo = copy; $('#slip-logo-clear').hidden = false;
+      hint.textContent = 'Logo added. It stays in this browser.'; hint.classList.remove('warn');
+    } catch (err) {
+      clearLogo(); hint.textContent = err.message; hint.classList.add('warn');
+    } finally { URL.revokeObjectURL(url); }
+    drawSlip();
+  });
+  $('#slip-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const go = $('#slip-form [type=submit]');
+    if (go.disabled) return;
+    go.disabled = true; go.textContent = 'Creating PDF…';
+    try {
+      drawSlip();
+      const url = URL.createObjectURL(await TankhwisePayslip.toPdf($('#slip-canvas')));
+      const a = document.createElement('a');
+      a.href = url; a.download = `estimated-salary-slip-${$('#slip-month').value}.pdf`;
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      slip.close(); toast('Payslip downloaded');
+    } catch (err) { $('#slip-logo-hint').textContent = 'The PDF could not be created. Try a different logo.'; $('#slip-logo-hint').classList.add('warn'); }
+    finally { go.disabled = false; go.textContent = 'Download PDF'; }
+  });
   $('#theme').addEventListener('click', () => {
     const root = document.documentElement;
     const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
