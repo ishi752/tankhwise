@@ -73,6 +73,17 @@ test('professional tax', () => {
   for (const k of Object.keys(T.STATES)) for (const m of [1, 9000, 22000, 99999.5, 1e7]) assert.ok(pt(k, m) <= 2500);
 });
 
+test('Kerala half-yearly slabs, at both edges of every band', () => {
+  const halfYear = income => T.STATES.KL[1](income / 6) / 2;
+  const slabs = [[0, 11999, 0], [12000, 17999, 320], [18000, 29999, 450], [30000, 44999, 600],
+    [45000, 99999, 750], [100000, 124999, 1000], [125000, 1e7, 1250]];
+  for (const [from, to, tax] of slabs) {
+    assert.equal(halfYear(from), tax);
+    assert.equal(halfYear(to), tax);
+    assert.equal(halfYear(to + 0.5), tax);
+  }
+});
+
 test('break-even deductions really do equalise the regimes', () => {
   const r = T.calculate({ ctc: 2500000, rentMonthly: 0 });
   const x = T.breakEven(r);

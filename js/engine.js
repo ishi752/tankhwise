@@ -45,7 +45,9 @@
     GJ: ['Gujarat', m => m <= 12000 ? 0 : 2400],
     HR: ['Haryana', () => 0],
     KA: ['Karnataka', m => m < 25000 ? 0 : 2500],
-    KL: ['Kerala', m => 2 * band(m * 6, [[11999, 0], [17999, 320], [29999, 450], [44999, 600], [99999, 750], [124999, 1000], [Infinity, 1250]])],
+    // Half-yearly rates from 1 October 2024, G.O.(Rt) 1149/2024/LSGD. Paise are dropped so that
+    // 17,999.50 stays below the 18,000 slab; the tiny offset absorbs floating-point error.
+    KL: ['Kerala', m => 2 * band(Math.floor(m * 6 + 1e-6), [[11999, 0], [17999, 320], [29999, 450], [44999, 600], [99999, 750], [124999, 1000], [Infinity, 1250]])],
     MP: ['Madhya Pradesh', m => band(m * 12, [[2.25 * L, 0], [3 * L, 1500], [4 * L, 2000], [Infinity, 2500]])],
     MH: ['Maharashtra', m => band(m, [[7500, 0], [10000, 2100], [Infinity, 2500]])],
     OD: ['Odisha', () => 0],
