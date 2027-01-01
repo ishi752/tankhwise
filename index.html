@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tankhwise: know your real salary</title>
+<meta name="description" content="Turn any Indian CTC into monthly in-hand pay. Compare job offers, old and new tax regimes, and PF growth for FY 2026-27.">
+<meta name="theme-color" content="#2b1d66">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232b1d66'/%3E%3Cpath d='M8 9h16M8 14h16M13 9c8 0 8 10 0 10H9l9 6' fill='none' stroke='%23ffc43d' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script>try{var t=localStorage.getItem('tankhwise-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+
+<header class="top">
+  <a class="brand" href="#in-hand" aria-label="Tankhwise home">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path d="M8 9h16M8 14h16M13 9c8 0 8 10 0 10H9l9 6"/></svg>
+    Tankhwise
+  </a>
+  <nav aria-label="Tools">
+    <a href="#in-hand">In-hand</a>
+    <a href="#compare">Compare offers</a>
+    <a href="#tax">Tax</a>
+    <a href="#pf">PF</a>
+  </nav>
+  <button class="icon-btn" id="theme" type="button" aria-label="Switch between light and dark">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z"/></svg>
+  </button>
+</header>
+
+<main id="main">
+
+<!-- In-hand -->
+<section class="view" id="view-in-hand" aria-labelledby="h-in-hand">
+  <div class="lead">
+    <h1 id="h-in-hand">Your CTC is not your salary.</h1>
+    <p>Enter your CTC to see what reaches your bank each month, and where the rest goes.</p>
+  </div>
+
+  <div class="split">
+    <form class="panel" onsubmit="return false">
+      <div class="field big">
+        <label for="ctc">Annual CTC</label>
+        <div class="money"><span>₹</span><input id="ctc" data-key="ctc" data-type="money" inputmode="numeric" autocomplete="off" aria-describedby="ctc-words"></div>
+        <input type="range" id="ctc-range" min="0" max="1000" aria-label="Annual CTC slider">
+        <p class="hint" id="ctc-words"></p>
+        <div class="chips" id="ctc-chips" role="group" aria-label="Common CTC amounts"></div>
+      </div>
+
+      <div class="field">
+        <label for="state">State you work in</label>
+        <select id="state" data-key="state"></select>
+      </div>
+
+      <div class="field">
+        <div class="row"><label for="variablePct">Variable pay or bonus</label><output data-out="variablePct"></output></div>
+        <input type="range" id="variablePct" data-key="variablePct" min="0" max="50" step="1">
+      </div>
+
+      <fieldset class="field">
+        <legend>PF is deducted on</legend>
+        <div class="seg">
+          <label><input type="radio" name="pfMode" data-key="pfMode" value="capped"><span>₹25,000 limit</span></label>
+          <label><input type="radio" name="pfMode" data-key="pfMode" value="full"><span>Full basic</span></label>
+          <label><input type="radio" name="pfMode" data-key="pfMode" value="none"><span>No PF</span></label>
+        </div>
+        <p class="hint">Not sure? If your payslip shows a PF of ₹3,000, choose the ₹25,000 limit.</p>
+      </fieldset>
+
+      <details>
+        <summary>More salary details</summary>
+        <div class="field">
+          <div class="row"><label for="basicPct">Basic pay, share of CTC</label><output data-out="basicPct"></output></div>
+          <input type="range" id="basicPct" data-key="basicPct" min="20" max="70" step="1">
+          <p class="hint warn" id="basic-warn" hidden></p>
+        </div>
+        <div class="field">
+          <div class="row"><label for="hraPct">HRA, share of basic</label><output data-out="hraPct"></output></div>
+          <input type="range" id="hraPct" data-key="hraPct" min="0" max="50" step="5">
+        </div>
+        <div class="field">
+          <div class="row"><label for="employerNpsPct">Employer NPS, share of basic</label><output data-out="employerNpsPct"></output></div>
+          <input type="range" id="employerNpsPct" data-key="employerNpsPct" min="0" max="14" step="1">
+        </div>
+        <label class="check"><input type="checkbox" data-key="gratuityInCtc"><span>Gratuity is counted in my CTC</span></label>
+      </details>
+      <button class="text-btn" type="button" id="reset">Reset to example</button>
+    </form>
+
+    <div class="results">
+      <div class="note" id="result" aria-live="polite">
+        <svg class="guilloche" id="guilloche" viewBox="-200 -200 400 400" aria-hidden="true"></svg>
+        <p class="note-label">In your bank each month</p>
+        <p class="note-amount" id="monthly"></p>
+        <p class="note-sub" id="monthly-sub"></p>
+        <div class="note-foot">
+          <div><span>In hand per year</span><b id="yearly"></b></div>
+          <div><span>Share of CTC you keep</span><b id="keep"></b></div>
+          <div><span>Tax regime used</span><b id="regime-used"></b></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Where your CTC goes</h2>
+        <div id="split-main"></div>
+      </div>
+
+      <div class="panel payslip">
+        <div class="row"><h2>Salary breakdown</h2>
+          <div class="actions"><button type="button" class="btn" id="copy">Copy summary</button><button type="button" class="btn" id="print">Print</button></div>
+        </div>
+        <div class="scroll"><table id="payslip"></table></div>
+      </div>
+
+      <div class="panel reverse">
+        <h2>What CTC should I ask for?</h2>
+        <p class="muted">Enter the monthly in-hand pay you want. This uses the same salary structure as above.</p>
+        <div class="reverse-row">
+          <div class="field"><label for="target">Monthly in-hand target</label>
+            <div class="money"><span>₹</span><input id="target" inputmode="numeric" autocomplete="off"></div></div>
+          <div class="reverse-out" aria-live="polite"><span>You need a CTC of about</span><b id="target-ctc"></b><small id="target-hike"></small></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <button class="mini" id="mini" type="button"><span>In hand each month</span><b id="mini-amount"></b></button>
+</section>
+
+<!-- Compare -->
+<section class="view" id="view-compare" aria-labelledby="h-compare" hidden>
+  <div class="lead">
+    <h1 id="h-compare">The bigger CTC can pay you less.</h1>
+    <p>Compare two offers by what you take home, not by the headline number.</p>
+  </div>
+  <div class="offers" id="offers"></div>
+  <div class="panel verdict" aria-live="polite">
+    <h2 id="verdict"></h2>
+    <p id="verdict-why" class="muted"></p>
+    <div id="split-compare"></div>
+    <div class="scroll"><table id="compare-table"></table></div>
+  </div>
+</section>
+
+<!-- Tax -->
+<section class="view" id="view-tax" aria-labelledby="h-tax" hidden>
+  <div class="lead">
+    <h1 id="h-tax">Old regime or new?</h1>
+    <p>Add your rent and investments to see which one leaves you with more. Your salary comes from the In-hand page: <a href="#in-hand" id="tax-ctc"></a></p>
+  </div>
+  <div class="split">
+    <form class="panel" onsubmit="return false">
+      <h2>Your deductions</h2>
+      <p class="muted">These reduce tax only in the old regime.</p>
+      <div class="field"><label for="rentMonthly">Rent you pay each month</label><div class="money"><span>₹</span><input id="rentMonthly" data-key="rentMonthly" data-type="money" inputmode="numeric" autocomplete="off"></div></div>
+      <label class="check"><input type="checkbox" data-key="metro"><span>I live in Mumbai, Delhi, Kolkata, Chennai, Bengaluru, Hyderabad, Pune or Ahmedabad</span></label>
+      <div class="field"><label for="c80">80C investments, besides PF</label><div class="money"><span>₹</span><input id="c80" data-key="c80" data-type="money" inputmode="numeric" autocomplete="off"></div><p class="hint" id="c80-hint"></p></div>
+      <div class="field"><label for="d80">Health insurance premium (80D)</label><div class="money"><span>₹</span><input id="d80" data-key="d80" data-type="money" inputmode="numeric" autocomplete="off"></div><p class="hint">Limit is ₹25,000 for your family, plus ₹25,000 for parents. It is ₹50,000 for anyone aged 60 or over.</p></div>
+      <div class="field"><label for="homeLoan">Home loan interest per year</label><div class="money"><span>₹</span><input id="homeLoan" data-key="homeLoan" data-type="money" inputmode="numeric" autocomplete="off"></div><p class="hint">For a home you live in, up to ₹2,00,000.</p></div>
+      <div class="field"><label for="nps1b">Your own NPS contribution</label><div class="money"><span>₹</span><input id="nps1b" data-key="nps1b" data-type="money" inputmode="numeric" autocomplete="off"></div><p class="hint">Extra deduction up to ₹50,000.</p></div>
+      <fieldset class="field"><legend>Use this regime across the site</legend>
+        <div class="seg">
+          <label><input type="radio" name="regime" data-key="regime" value="auto"><span>Best for me</span></label>
+          <label><input type="radio" name="regime" data-key="regime" value="new"><span>New</span></label>
+          <label><input type="radio" name="regime" data-key="regime" value="old"><span>Old</span></label>
+        </div>
+      </fieldset>
+    </form>
+    <div class="results">
+      <div class="panel" aria-live="polite">
+        <h2 id="tax-verdict"></h2>
+        <p class="muted" id="tax-why"></p>
+        <div class="scroll"><table id="tax-table"></table></div>
+      </div>
+      <div class="panel">
+        <h2 id="slab-title"></h2>
+        <div class="scroll"><table id="slab-table"></table></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PF -->
+<section class="view" id="view-pf" aria-labelledby="h-pf" hidden>
+  <div class="lead">
+    <h1 id="h-pf">The money you forget you have.</h1>
+    <p>See what your PF could grow to if you leave it alone until you retire.</p>
+  </div>
+  <div class="split">
+    <form class="panel" onsubmit="return false">
+      <div class="field"><label for="balance">PF balance today</label><div class="money"><span>₹</span><input id="balance" data-pf="balance" data-type="money" inputmode="numeric" autocomplete="off"></div></div>
+      <div class="field"><div class="row"><label for="age">Your age</label><output data-pfout="age"></output></div><input type="range" id="age" data-pf="age" min="18" max="59"></div>
+      <div class="field"><div class="row"><label for="retireAge">Withdraw at age</label><output data-pfout="retireAge"></output></div><input type="range" id="retireAge" data-pf="retireAge" min="40" max="60"></div>
+      <div class="field"><div class="row"><label for="growth">Yearly rise in basic pay</label><output data-pfout="growth"></output></div><input type="range" id="growth" data-pf="growth" min="0" max="15"></div>
+      <div class="field"><div class="row"><label for="interest">PF interest rate</label><output data-pfout="interest"></output></div><input type="range" id="interest" data-pf="interest" min="6" max="10" step="0.05"></div>
+      <label class="check"><input type="checkbox" data-pf="pension"><span>Part of my employer's share goes to pension (EPS)</span></label>
+      <p class="hint">True for most members. Check your EPFO passbook.</p>
+    </form>
+    <div class="results">
+      <div class="panel" aria-live="polite">
+        <p class="muted" id="pf-label"></p>
+        <p class="hero-number" id="pf-total"></p>
+        <p id="pf-summary"></p>
+        <div class="legend"><span><i style="background:var(--c-pf)"></i>Paid in</span><span><i style="background:var(--c-keep)"></i>Interest earned</span></div>
+        <div class="chart" id="pf-chart"></div>
+        <details><summary>See the yearly figures</summary><div class="scroll"><table id="pf-table"></table></div></details>
+      </div>
+      <div class="panel">
+        <h2>What goes in each month now</h2>
+        <div class="scroll"><table id="pf-month"></table></div>
+        <p class="hint" id="pf-note"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+
+<footer>
+  <details>
+    <summary>How this is calculated</summary>
+    <ul>
+      <li>Uses FY 2026-27 rules for a resident under 60 whose only income is salary.</li>
+      <li>PF is 12% of basic from you and 12% from your employer. The wage limit is ₹25,000 a month, in force since 17 September 2026, applied here to the full year.</li>
+      <li>Gratuity is 15 days of basic for each year of service, about 4.81% of basic. You usually receive it only when you leave, after the qualifying period.</li>
+      <li>Monthly in-hand pay leaves out variable pay, which is shown separately after tax.</li>
+      <li>Professional tax is averaged over the year. West Bengal uses its October 2026 slabs. Tamil Nadu and Kerala rates can vary by local body.</li>
+      <li>In Maharashtra, women earning up to ₹25,000 a month pay no professional tax. That exemption is not applied here.</li>
+      <li>ESI, labour welfare fund, and insurance or meal deductions are not included.</li>
+    </ul>
+  </details>
+  <p>Estimates only, not tax advice. Your salary details stay in this browser.</p>
+</footer>
+<div class="toast" id="toast" role="status"></div>
+<script src="js/engine.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
