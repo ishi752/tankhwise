@@ -23,13 +23,14 @@
     { name: 'Offer B', ctc: 1650000, variablePct: 20, basicPct: 50, pfMode: 'full', state: 'MH' }
   ];
   const fresh = () => ({
-    salary: { ...T.DEFAULTS },
+    // ctc and pfMode are worked out from the simple answers in applyAnswers().
+    salary: { ...T.DEFAULTS, variablePct: 0, monthlySalary: 50000, hasPf: 'yes', isCtc: 'yes', pfBasis: 'capped' },
     pf: { balance: 200000, age: 27, retireAge: 58, growth: 6, interest: T.RULES.pf.interest, pension: true },
     offers: offerDefaults(), target: 100000
   });
   let app = fresh();
   try {
-    const saved = JSON.parse(localStorage.getItem('tankhwise') || 'null');
+    const saved = JSON.parse(localStorage.getItem('tankhwise-2') || 'null');
     if (saved && saved.salary && saved.pf && Array.isArray(saved.offers) && saved.offers.length === 2) {
       Object.assign(app.salary, saved.salary);
       Object.assign(app.pf, saved.pf);
@@ -37,7 +38,13 @@
       app.target = saved.target || app.target;
     }
   } catch (e) { /* storage blocked or damaged: start from the example */ }
-  const save = () => { try { localStorage.setItem('tankhwise', JSON.stringify(app)); } catch (e) { /* not essential */ } };
+  const save = () => { try { localStorage.setItem('tankhwise-2', JSON.stringify(app)); } catch (e) { /* not essential */ } };
+  const MIN_MONTHLY = 5000, MAX_MONTHLY = 8000000;
+  function applyAnswers() {
+    const s = app.salary, monthly = Math.min(MAX_MONTHLY, Math.max(MIN_MONTHLY, s.monthlySalary));
+    s.pfMode = s.hasPf === 'yes' ? s.pfBasis : 'none';
+    s.ctc = s.isCtc === 'yes' ? monthly * 12 : T.ctcFromGross(monthly, s);
+  }
   const validCtc = n => Math.min(MAX_CTC, Math.max(MIN_CTC, n));
 
   /* ---------- inputs ---------- */
@@ -61,14 +68,6 @@
     else if (el.type === 'radio') el.checked = el.value === v;
     else el.value = el.dataset.type === 'money' ? inr.format(v) : v;
   }
-  // The slider is logarithmic, so ₹6 lakh and ₹60 lakh are both easy to reach.
-  const LO = Math.log(200000), HI = Math.log(MAX_CTC);
-  const toSlider = ctc => 1000 * (Math.log(Math.max(200000, ctc)) - LO) / (HI - LO);
-  const fromSlider = v => {
-    const n = Math.exp(LO + v / 1000 * (HI - LO));
-    const step = n < 5e6 ? 50000 : n < 2e7 ? 500000 : 2500000;
-    return Math.round(n / step) * step;
-  };
   const stateOptions = () => Object.entries(T.STATES).map(([k, [name]]) => `<option value="${k}">${name}</option>`).join('');
 
   /* ---------- shared pieces ---------- */
@@ -108,25 +107,28 @@
   /* ---------- in-hand ---------- */
   let current;
   function drawInHand() {
-    const typed = app.salary.ctc;
-    const r = current = T.calculate({ ...app.salary, ctc: validCtc(typed) });
-    const s = r.structure;
-    $('#ctc-words').textContent = typed < MIN_CTC ? 'Enter at least ₹1,00,000. Showing results for ₹1 lakh.'
-      : typed > MAX_CTC ? 'This works up to ₹10 crore. Showing results for ₹10 crore.'
-      : `${short(typed)} a year, or ${rupees(typed / 12)} a month on paper`;
-    $('#ctc-range').value = toSlider(typed);
-    $('#ctc-range').setAttribute('aria-valuetext', short(validCtc(typed)));
-    $$('#ctc-chips button').forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.v) === typed));
+    const r = current = T.calculate(app.salary);
+    const s = r.structure, typed = app.salary.monthlySalary, isCtc = app.salary.isCtc === 'yes';
+    $('#salary-words').textContent = typed < MIN_MONTHLY ? 'Enter at least ₹5,000. Showing results for ₹5,000.'
+      : typed > MAX_MONTHLY ? 'This works up to ₹80 lakh a month. Showing results for ₹80 lakh.'
+      : `${short(typed * 12)} a year`;
+    $$('#salary-chips button').forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.v) === typed));
+    $('#ctc-hint').textContent = isCtc ? 'CTC is the amount in your offer letter. It includes your employer\'s PF share and gratuity.'
+      : 'We treat this as the gross salary on your payslip, before PF and tax are cut.';
+    $('#pf-basis').hidden = app.salary.hasPf !== 'yes';
 
     $('#monthly').textContent = rupees(r.monthly);
-    $('#monthly-sub').textContent = s.variable
-      ? `Plus about ${rupees(r.variableInHand)} a year from variable pay, after tax, if it is paid in full.`
-      : 'The same amount every month, with no variable pay.';
+    $('#monthly-sub').textContent = `${rupees(r.fixedInHand)} a year` +
+      (s.variable ? `, plus about ${rupees(r.variableInHand)} from your bonus after tax.` : '.');
     $('#mini-amount').textContent = rupees(r.monthly);
-    $('#yearly').textContent = rupees(r.inHand);
-    $('#keep').textContent = pct(r.inHand / s.ctc);
-    $('#regime-used').textContent = r.regime === 'new' ? 'New' : 'Old';
     $('#guilloche').innerHTML = rosette(r.inHand / s.ctc);
+
+    const cut = (name, v) => v > 0.5 ? row([name, rupees(-v / 12)]) : '';
+    $('#simple').innerHTML = '<tbody>' + row([isCtc ? 'Monthly CTC' : 'Monthly gross salary', rupees((isCtc ? s.ctc : s.fixedGross) / 12)]) +
+      (isCtc ? cut('Bonus, paid separately', s.variable) + cut("Employer's PF share", s.employerPf) + cut('Gratuity', s.gratuity) + cut('Employer NPS', s.employerNps) : '') +
+      cut('Your PF', s.employeePf) + cut('Professional tax', r.professionalTax) +
+      row(['Income tax', r.fixedTax ? rupees(-r.fixedTax / 12) : 'None']) + row(['In hand', rupees(r.monthly)], 'total final') + '</tbody>';
+    $('#simple-note').textContent = s.employeePf ? `PF is still your money. ${rupees(r.split.pf / 12)} goes into your PF account each month.` : '';
 
     $('#split-main').innerHTML = bar(r.split, s.ctc) + '<div class="keys">' + PARTS.map(([k, name, c]) =>
       `<div class="key"><span><i style="background:var(${c})"></i>${name}</span><b>${rupees(r.split[k])}</b><small>${pct(r.split[k] / s.ctc)} of CTC</small></div>`).join('') + '</div>';
@@ -152,9 +154,9 @@
   function drawTarget() {
     const need = app.target >= 5000 && app.target <= 1e7 ? T.ctcForInHand(app.target, app.salary) : null;
     $('#target-ctc').textContent = need ? short(Math.ceil(need / 1000) * 1000) : '–';
-    const gap = need ? need / validCtc(app.salary.ctc) - 1 : 0;
+    const gap = need ? need / app.salary.ctc - 1 : 0;
     $('#target-hike').textContent = !need ? 'Enter a target from ₹5,000 to ₹1 crore a month.'
-      : gap > 0.005 ? `${(gap * 100).toFixed(0)}% more than the CTC above` : gap < -0.005 ? `${(-gap * 100).toFixed(0)}% less than the CTC above` : 'About the same as the CTC above';
+      : gap > 0.005 ? `${(gap * 100).toFixed(0)}% more than your CTC now` : gap < -0.005 ? `${(-gap * 100).toFixed(0)}% less than your CTC now` : 'About the same as your CTC now';
   }
 
   /* ---------- compare ---------- */
@@ -209,7 +211,7 @@
   /* ---------- tax ---------- */
   function drawTax() {
     const r = current, n = r.taxes.new, o = r.taxes.old;
-    $('#tax-ctc').textContent = `${short(r.structure.ctc)} CTC`;
+    $('#tax-ctc').textContent = `${rupees(r.structure.ctc / 12)} a month CTC`;
     const room = Math.max(0, T.RULES.limits.c80 - r.structure.employeePf);
     $('#c80-hint').textContent = room ? `Your PF already uses ${rupees(r.structure.employeePf)} of the ₹1,50,000 limit, so up to ${rupees(room)} more counts.` : 'Your PF already fills the ₹1,50,000 limit.';
     const diff = Math.abs(n.total - o.total);
@@ -295,6 +297,7 @@
 
   /* ---------- wiring ---------- */
   function draw() {
+    applyAnswers();
     $$('[data-key]').forEach(el => writeInput(el, app.salary[el.dataset.key]));
     $$('[data-out]').forEach(el => { el.textContent = app.salary[el.dataset.out] + '%'; });
     drawInHand(); drawCompare(); drawTax(); drawPf(); save();
@@ -317,7 +320,7 @@
   }
 
   $('#state').innerHTML = stateOptions();
-  $('#ctc-chips').innerHTML = [6, 12, 18, 25, 50].map(l => `<button type="button" data-v="${l * 1e5}">₹${l} L</button>`).join('');
+  $('#salary-chips').innerHTML = [[25000, '25K'], [50000, '50K'], [75000, '75K'], [100000, '1 L'], [200000, '2 L']].map(([v, t]) => `<button type="button" data-v="${v}">₹${t}</button>`).join('');
   buildOffers();
   $('#target').dataset.type = 'money';
   $('#target').value = inr.format(app.target);
@@ -327,14 +330,13 @@
     if (d.key) app.salary[d.key] = readInput(el);
     else if (d.pf) app.pf[d.pf] = readInput(el);
     else if (d.o) app.offers[el.closest('[data-offer]').dataset.offer][d.o] = readInput(el);
-    else if (el.id === 'ctc-range') app.salary.ctc = fromSlider(Number(el.value));
     else if (el.id === 'target') { app.target = readInput(el); drawTarget(); save(); return; }
     else return;
     draw();
   });
   document.addEventListener('focusout', e => { if (e.target.dataset && e.target.dataset.type === 'money' && e.target.value === '') e.target.value = '0'; });
-  $('#ctc-chips').addEventListener('click', e => { if (e.target.dataset.v) { app.salary.ctc = Number(e.target.dataset.v); draw(); } });
-  $('#reset').addEventListener('click', () => { app.salary = fresh().salary; draw(); toast('Reset to the example salary'); });
+  $('#salary-chips').addEventListener('click', e => { if (e.target.dataset.v) { app.salary.monthlySalary = Number(e.target.dataset.v); draw(); } });
+  $('#reset').addEventListener('click', () => { app.salary = fresh().salary; draw(); toast('Everything is reset'); });
   $('#mini').addEventListener('click', () => $('#result').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
   $('#print').addEventListener('click', () => window.print());
   $('#copy').addEventListener('click', async () => {

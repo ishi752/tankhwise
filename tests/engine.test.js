@@ -99,6 +99,20 @@ test('reverse calculator round-trips', () => {
   }
 });
 
+test('gross monthly salary converts to the CTC that produces it', () => {
+  for (const gross of [5000, 25000, 50000, 200000, 8000000])
+    for (const pfMode of ['capped', 'full', 'none'])
+      for (const variablePct of [0, 20])
+        near(T.calculate({ ctc: T.ctcFromGross(gross, { pfMode, variablePct }), pfMode, variablePct }).structure.fixedGross / 12, gross, 0.01);
+});
+
+test('hand-worked payslip: 50,000 gross with PF, Maharashtra', () => {
+  const o = { variablePct: 0, pfMode: 'capped', state: 'MH' };
+  const r = T.calculate({ ...o, ctc: T.ctcFromGross(50000, o) });
+  assert.ok(r.structure.basic / 12 > 25000);           // so PF is the full 3,000
+  near(r.monthly, 50000 - 3000 - 2500 / 12, 0.01);     // no income tax at this level
+});
+
 test('PF projection', () => {
   const base = { age: 30, retireAge: 32, balance: 100000, basicAnnual: 300000, growth: 0, interest: 0, pfMode: 'capped', pension: false };
   assert.equal(T.projectPf(base)[2].balance, 100000 + 2 * 72000);

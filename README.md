@@ -4,7 +4,7 @@
 
 ## What it does
 
-- **In-hand:** monthly and yearly take-home pay, a full salary breakdown, and the CTC needed for a target in-hand amount
+- **In-hand:** enter a monthly salary and answer two questions to see take-home pay, with an optional full breakdown and the CTC needed for a target in-hand amount
 - **Payslip:** an estimated salary slip as a PDF, with your company logo
 - **Compare offers:** two job offers side by side by take-home pay
 - **Tax:** old and new regimes with HRA, 80C, 80D, NPS and home loan, plus the break-even deduction

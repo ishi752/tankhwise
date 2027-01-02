@@ -92,6 +92,11 @@ fieldset .hint { margin-top: 8px; }
 .check { display: flex; gap: 11px; align-items: flex-start; cursor: pointer; line-height: 1.4; }
 .check input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); flex: none; }
 summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
+.payslip .actions { margin-top: 18px; }
+#simple { font-size: 1.1rem; }
+#simple-note { margin-top: 14px; }
+.more summary { font-size: 1.15rem; }
+.more[open] summary { margin-bottom: 12px; }
 form details[open] { display: grid; gap: 20px; }
 form details > * + * { margin-top: 18px; }
 .text-btn { border: 0; background: none; color: var(--accent); font-weight: 550; cursor: pointer; justify-self: start; padding: 8px 0; text-decoration: underline; text-underline-offset: 3px; }

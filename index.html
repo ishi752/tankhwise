@@ -37,42 +37,53 @@
 <!-- In-hand -->
 <section class="view" id="view-in-hand" aria-labelledby="h-in-hand">
   <div class="lead">
-    <h1 id="h-in-hand">Your CTC is not your salary.</h1>
-    <p>Enter your CTC to see what reaches your bank each month, and where the rest goes.</p>
+    <h1 id="h-in-hand">How much will you get in hand?</h1>
+    <p>Enter your monthly salary and answer two questions. We work out PF and tax for you.</p>
   </div>
 
   <div class="split">
     <form class="panel" onsubmit="return false">
       <div class="field big">
-        <label for="ctc">Annual CTC</label>
-        <div class="money"><span>₹</span><input id="ctc" data-key="ctc" data-type="money" inputmode="numeric" autocomplete="off" aria-describedby="ctc-words"></div>
-        <input type="range" id="ctc-range" min="0" max="1000" aria-label="Annual CTC slider">
-        <p class="hint" id="ctc-words"></p>
-        <div class="chips" id="ctc-chips" role="group" aria-label="Common CTC amounts"></div>
-      </div>
-
-      <div class="field">
-        <label for="state">State you work in</label>
-        <select id="state" data-key="state"></select>
-      </div>
-
-      <div class="field">
-        <div class="row"><label for="variablePct">Variable pay or bonus</label><output data-out="variablePct"></output></div>
-        <input type="range" id="variablePct" data-key="variablePct" min="0" max="50" step="1">
+        <label for="monthlySalary">Monthly salary</label>
+        <div class="money"><span>₹</span><input id="monthlySalary" data-key="monthlySalary" data-type="money" inputmode="numeric" autocomplete="off" aria-describedby="salary-words"></div>
+        <p class="hint" id="salary-words"></p>
+        <div class="chips" id="salary-chips" role="group" aria-label="Common monthly salaries"></div>
       </div>
 
       <fieldset class="field">
-        <legend>PF is deducted on</legend>
+        <legend>Do you have PF?</legend>
         <div class="seg">
-          <label><input type="radio" name="pfMode" data-key="pfMode" value="capped"><span>₹25,000 limit</span></label>
-          <label><input type="radio" name="pfMode" data-key="pfMode" value="full"><span>Full basic</span></label>
-          <label><input type="radio" name="pfMode" data-key="pfMode" value="none"><span>No PF</span></label>
+          <label><input type="radio" name="hasPf" data-key="hasPf" value="yes"><span>Yes</span></label>
+          <label><input type="radio" name="hasPf" data-key="hasPf" value="no"><span>No</span></label>
         </div>
-        <p class="hint">Not sure? If your payslip shows a PF of ₹3,000, choose the ₹25,000 limit.</p>
+      </fieldset>
+
+      <fieldset class="field">
+        <legend>Is this amount your CTC?</legend>
+        <div class="seg">
+          <label><input type="radio" name="isCtc" data-key="isCtc" value="yes"><span>Yes</span></label>
+          <label><input type="radio" name="isCtc" data-key="isCtc" value="no"><span>No</span></label>
+        </div>
+        <p class="hint" id="ctc-hint"></p>
       </fieldset>
 
       <details>
-        <summary>More salary details</summary>
+        <summary>More details (optional)</summary>
+        <div class="field">
+          <label for="state">State you work in</label>
+          <select id="state" data-key="state"></select>
+        </div>
+        <div class="field">
+          <div class="row"><label for="variablePct">Yearly bonus, share of CTC</label><output data-out="variablePct"></output></div>
+          <input type="range" id="variablePct" data-key="variablePct" min="0" max="50" step="1">
+        </div>
+        <fieldset class="field" id="pf-basis">
+          <legend>PF is deducted on</legend>
+          <div class="seg">
+            <label><input type="radio" name="pfBasis" data-key="pfBasis" value="capped"><span>₹25,000 limit</span></label>
+            <label><input type="radio" name="pfBasis" data-key="pfBasis" value="full"><span>Full basic</span></label>
+          </div>
+        </fieldset>
         <div class="field">
           <div class="row"><label for="basicPct">Basic pay, share of CTC</label><output data-out="basicPct"></output></div>
           <input type="range" id="basicPct" data-key="basicPct" min="20" max="70" step="1">
@@ -87,44 +98,40 @@
           <input type="range" id="employerNpsPct" data-key="employerNpsPct" min="0" max="14" step="1">
         </div>
         <label class="check"><input type="checkbox" data-key="gratuityInCtc"><span>Gratuity is counted in my CTC</span></label>
+        <button class="text-btn" type="button" id="reset">Reset everything</button>
       </details>
-      <button class="text-btn" type="button" id="reset">Reset to example</button>
     </form>
 
     <div class="results">
       <div class="note" id="result" aria-live="polite">
         <svg class="guilloche" id="guilloche" viewBox="-200 -200 400 400" aria-hidden="true"></svg>
-        <p class="note-label">In your bank each month</p>
+        <p class="note-label">You get in hand each month</p>
         <p class="note-amount" id="monthly"></p>
         <p class="note-sub" id="monthly-sub"></p>
-        <div class="note-foot">
-          <div><span>In hand per year</span><b id="yearly"></b></div>
-          <div><span>Share of CTC you keep</span><b id="keep"></b></div>
-          <div><span>Tax regime used</span><b id="regime-used"></b></div>
-        </div>
-      </div>
-
-      <div class="panel">
-        <h2>Where your CTC goes</h2>
-        <div id="split-main"></div>
       </div>
 
       <div class="panel payslip">
-        <div class="row"><h2>Salary breakdown</h2>
-          <div class="actions"><button type="button" class="btn" id="copy">Copy summary</button><button type="button" class="btn" id="print">Print</button><button type="button" class="btn primary" id="slip-open">Download payslip</button></div>
-        </div>
-        <div class="scroll"><table id="payslip"></table></div>
+        <h2>How we got this</h2>
+        <div class="scroll"><table id="simple"></table></div>
+        <p class="hint" id="simple-note"></p>
+        <div class="actions"><button type="button" class="btn primary" id="slip-open">Download payslip</button><button type="button" class="btn" id="copy">Copy</button><button type="button" class="btn" id="print">Print</button></div>
       </div>
 
-      <div class="panel reverse">
-        <h2>What CTC should I ask for?</h2>
-        <p class="muted">Enter the monthly in-hand pay you want. This uses the same salary structure as above.</p>
+      <details class="panel more">
+        <summary>See the full salary breakdown</summary>
+        <div id="split-main"></div>
+        <div class="scroll"><table id="payslip"></table></div>
+      </details>
+
+      <details class="panel more reverse">
+        <summary>What CTC should I ask for?</summary>
+        <p class="muted">Enter the monthly in-hand pay you want. This uses your answers above.</p>
         <div class="reverse-row">
           <div class="field"><label for="target">Monthly in-hand target</label>
             <div class="money"><span>₹</span><input id="target" inputmode="numeric" autocomplete="off"></div></div>
-          <div class="reverse-out" aria-live="polite"><span>You need a CTC of about</span><b id="target-ctc"></b><small id="target-hike"></small></div>
+          <div class="reverse-out" aria-live="polite"><span>You need a yearly CTC of about</span><b id="target-ctc"></b><small id="target-hike"></small></div>
         </div>
-      </div>
+      </details>
     </div>
   </div>
   <button class="mini" id="mini" type="button"><span>In hand each month</span><b id="mini-amount"></b></button>
@@ -227,6 +234,7 @@
       <li>Uses FY 2026-27 rules for a resident under 60 whose only income is salary.</li>
       <li>PF is 12% of basic from you and 12% from your employer. The wage limit is ₹25,000 a month, in force since 17 September 2026, applied here to the full year.</li>
       <li>Gratuity is 15 days of basic for each year of service, about 4.81% of basic. You usually receive it only when you leave, after the qualifying period.</li>
+      <li>If you don't change anything under More details, basic pay is taken as 50% of CTC, there is no yearly bonus, and the state is Maharashtra.</li>
       <li>Monthly in-hand pay leaves out variable pay, which is shown separately after tax.</li>
       <li>Professional tax is averaged over the year. West Bengal uses its October 2026 slabs. Tamil Nadu and Kerala rates can vary by local body.</li>
       <li>In Maharashtra, women earning up to ₹25,000 a month pay no professional tax. That exemption is not applied here.</li>

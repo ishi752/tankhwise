@@ -226,6 +226,20 @@
     return hi;
   }
 
+  /* CTC behind a gross monthly salary, for people who know their payslip but not their CTC. */
+  function ctcFromGross(grossMonthly, raw) {
+    const target = Math.max(0, Number(grossMonthly) || 0) * 12;
+    const input = Object.assign({}, DEFAULTS, raw);
+    const at = ctc => structure(Object.assign({}, input, { ctc })).fixedGross;
+    let lo = 0, hi = target + 1;
+    while (at(hi) < target) { lo = hi; hi *= 2; }
+    for (let i = 0; i < 60; i++) {
+      const mid = (lo + hi) / 2;
+      if (at(mid) < target) lo = mid; else hi = mid;
+    }
+    return hi;
+  }
+
   /* Year-by-year EPF balance. Interest accrues on monthly balances and is credited once a year. */
   function projectPf(o) {
     const years = Math.max(0, Math.floor(o.retireAge - o.age));
@@ -245,5 +259,5 @@
     return rows;
   }
 
-  return { RULES, STATES, DEFAULTS, calculate, incomeTax, breakEven, ctcForInHand, projectPf };
+  return { RULES, STATES, DEFAULTS, calculate, incomeTax, breakEven, ctcForInHand, ctcFromGross, projectPf };
 });
